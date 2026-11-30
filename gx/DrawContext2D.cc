@@ -641,16 +641,15 @@ void DrawContext2D::circleSector(
 void DrawContext2D::_circleSector(
   Vec2 center, float radius, float angle0, float angle1, int segments)
 {
-  const float segmentAngle = (angle1 - angle0) / float(segments);
   const Vec2 v0{center.x, center.y};
 
   Vec2 v1{
     center.x + (radius * std::sin(angle0)),
     center.y - (radius * std::cos(angle0))};
 
-  float a = angle0;
-  for (int i = 0; i < segments; ++i) {
-    if (i == segments-1) { a = angle1; } else { a += segmentAngle; }
+  for (int i = 1; i <= segments; ++i) {
+    const float a = (i == segments)
+      ? angle1 : angle0 + ((angle1 - angle0) * (float(i) / float(segments)));
 
     const Vec2 v2{
       center.x + (radius * std::sin(a)),
@@ -678,7 +677,6 @@ void DrawContext2D::circleSectorShaded(
   fixAngles(startAngle, endAngle);
   const float angle0 = degToRad(startAngle);
   const float angle1 = degToRad(endAngle);
-  const float segmentAngle = (angle1 - angle0) / float(segments);
 
   const Vertex2C v0{center.x, center.y, innerColor};
 
@@ -690,9 +688,9 @@ void DrawContext2D::circleSectorShaded(
   Vertex2C v2;
   v2.c = outerColor;
 
-  float a = angle0;
-  for (int i = 0; i < segments; ++i) {
-    if (i == segments-1) { a = angle1; } else { a += segmentAngle; }
+  for (int i = 1; i <= segments; ++i) {
+    const float a = (i == segments)
+      ? angle1 : angle0 + ((angle1 - angle0) * (float(i) / float(segments)));
 
     v2.x = center.x + (radius * std::sin(a));
     v2.y = center.y - (radius * std::cos(a));
@@ -720,16 +718,15 @@ void DrawContext2D::_arc(
   Vec2 center, float radius, float angle0, float angle1,
   int segments, float arcWidth)
 {
-  const float segmentAngle = (angle1 - angle0) / float(segments);
   const float innerR = radius - arcWidth;
 
   const float sa0 = std::sin(angle0), ca0 = std::cos(angle0);
   Vec2 v0{center.x + (radius * sa0), center.y - (radius * ca0)};
   Vec2 v1{center.x + (innerR * sa0), center.y - (innerR * ca0)};
 
-  float a = angle0;
-  for (int i = 0; i < segments; ++i) {
-    if (i == segments-1) { a = angle1; } else { a += segmentAngle; }
+  for (int i = 1; i <= segments; ++i) {
+    const float a = (i == segments)
+      ? angle1 : angle0 + ((angle1 - angle0) * (float(i) / float(segments)));
 
     const float sa = std::sin(a), ca = std::cos(a);
     const Vec2 v2{center.x + (radius * sa), center.y - (radius * ca)};
@@ -754,16 +751,15 @@ void DrawContext2D::_arcShaded(
   Vec2 center, float radius, float angle0, float angle1, int segments,
   float arcWidth, RGBA8 innerColor, RGBA8 outerColor, RGBA8 fillColor)
 {
-  const float segmentAngle = (angle1 - angle0) / float(segments);
   const float innerR = radius - arcWidth;
 
   const float sa0 = std::sin(angle0), ca0 = std::cos(angle0);
   Vec2 v0{center.x + (radius * sa0), center.y - (radius * ca0)};
   Vec2 v1{center.x + (innerR * sa0), center.y - (innerR * ca0)};
 
-  float a = angle0;
-  for (int i = 0; i < segments; ++i) {
-    if (i == segments-1) { a = angle1; } else { a += segmentAngle; }
+  for (int i = 1; i <= segments; ++i) {
+    const float a = (i == segments)
+      ? angle1 : angle0 + ((angle1 - angle0) * (float(i) / float(segments)));
 
     const float sa = std::sin(a), ca = std::cos(a);
     const Vec2 v2{center.x + (radius * sa), center.y - (radius * ca)};
@@ -797,7 +793,6 @@ void DrawContext2D::arcShaded(
   fixAngles(startAngle, endAngle);
   const float angle0 = degToRad(startAngle);
   const float angle1 = degToRad(endAngle);
-  const float segmentAngle = (angle1 - angle0) / float(segments);
   const float innerR = radius - arcWidth;
 
   const float sa0 = std::sin(angle0), ca0 = std::cos(angle0);
@@ -807,15 +802,15 @@ void DrawContext2D::arcShaded(
   const Vec4 full0 = unpackRGBA8(startColor);
   const Vec4 full1 = unpackRGBA8(endColor);
 
-  float a = angle0;
-  for (int i = 0; i < segments; ++i) {
+  for (int i = 1; i <= segments; ++i) {
+    float a;
     RGBA8 c;
-    if (i == segments-1) {
+    if (i == segments) {
       a = angle1;
       c = endColor;
     } else {
-      a += segmentAngle;
-      const float x = float(i+1) / float(segments);
+      const float x = float(i) / float(segments);
+      a = angle0 + ((angle1 - angle0) * x);
       c = packRGBA8((full0 * (1.0f-x)) + (full1 * x));
     }
 
