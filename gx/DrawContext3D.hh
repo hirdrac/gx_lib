@@ -27,7 +27,7 @@ class gx::DrawContext3D
   void color(const Vec4& c) { color(packRGBA8(c)); }
   void color(RGBA8 c) { _color0 = c; }
 
-  void changeAlpha(float a);
+  inline void changeAlpha(float a);
     // change alpha value of current color
 
   void texture(const TextureHandle& h) { texture(h.id()); }
@@ -77,14 +77,17 @@ class gx::DrawContext3D
     clearView(c.r, c.g, c.b, c.a); }
 
   // Line drawing
-  void line(const Vec3& a, const Vec3& b);
+  void line(const Vec3& a, const Vec3& b) {
+    if (checkColor()) _dl->line3(a, b); }
   void line(const Vertex3C& a, const Vertex3C& b) {
     _dl->line3C(a, b); }
 
-  void lineStart(const Vec3& a);
+  void lineStart(const Vec3& a) {
+    if (checkColor()) _dl->lineStart3(a); }
   void lineStart(const Vertex3C& a) {
     _dl->lineStart3C(a); }
-  void lineTo(const Vec3& a);
+  void lineTo(const Vec3& a) {
+    if (checkColor()) _dl->lineTo3(a); }
   void lineTo(const Vertex3C& a) {
     _dl->lineTo3C(a); }
 
@@ -106,16 +109,20 @@ class gx::DrawContext3D
   //   | /     | /|
   //   |/      |/ |
   //   C       C--D
-  void triangle(const Vec3& a, const Vec3& b, const Vec3& c);
-  void triangle(const Vertex3T& a, const Vertex3T& b, const Vertex3T& c);
+  void triangle(const Vec3& a, const Vec3& b, const Vec3& c) {
+    if (checkColor()) _dl->triangle3(a, b, c); }
+  void triangle(const Vertex3T& a, const Vertex3T& b, const Vertex3T& c) {
+    if (checkColor()) _dl->triangle3T(a, b, c); }
   void triangle(const Vertex3C& a, const Vertex3C& b, const Vertex3C& c) {
     _dl->triangle3C(a, b, c); }
   void triangle(const Vertex3TC& a, const Vertex3TC& b, const Vertex3TC& c) {
     _dl->triangle3TC(a, b, c); }
 
-  void quad(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d);
+  void quad(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d) {
+    if (checkColor()) _dl->quad3(a, b, c, d); }
   void quad(const Vertex3T& a, const Vertex3T& b,
-            const Vertex3T& c, const Vertex3T& d);
+            const Vertex3T& c, const Vertex3T& d) {
+    if (checkColor()) _dl->quad3T(a, b, c, d); }
   void quad(const Vertex3C& a, const Vertex3C& b,
             const Vertex3C& c, const Vertex3C& d) {
     _dl->quad3C(a, b, c, d); }
@@ -151,3 +158,11 @@ class gx::DrawContext3D
     return true; // proceed with draw
   }
 };
+
+
+// **** Inline Implementations ****
+void gx::DrawContext3D::changeAlpha(float a)
+{
+  const RGBA8 val = RGBA8(std::clamp(a, 0.0f, 1.0f) * 255.0f + .5f) << 24;
+  _color0 = (_color0 & ~0xff000000) | val;
+}
