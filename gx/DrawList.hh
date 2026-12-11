@@ -71,10 +71,12 @@ namespace gx {
     triangle3T,   // <cmd (x y z s t)x3> (16)
     triangle3C,   // <cmd (x y z c)x3> (13)
     triangle3TC,  // <cmd (x y z s t c)x3> (19)
+    triangle3TCN, // <cmd (x y z s t c n)x3> (22)
     quad3,        // <cmd (x y z)x4> (13)
     quad3T,       // <cmd (x y z s t)x4> (21)
     quad3C,       // <cmd (x y z c)x4> (17)
     quad3TC,      // <cmd (x y z s t c)x4> (25)
+    quad3TCN,     // <cmd (x y z s t c n)x4> (29)
   };
 
   struct Vertex2C { float x, y; uint32_t c; };
@@ -84,6 +86,7 @@ namespace gx {
   struct Vertex3C { float x, y, z; uint32_t c; };
   struct Vertex3T { float x, y, z, s, t; };
   struct Vertex3TC { float x, y, z, s, t; uint32_t c; };
+  struct Vertex3TCN { float x, y, z, s, t; uint32_t c, n; };
 
   class Value {
    public:
@@ -237,6 +240,10 @@ class gx::DrawList
   void triangle3TC(const Vertex3TC& a, const Vertex3TC& b, const Vertex3TC& c) {
     add(DrawCmd::triangle3TC, a.x, a.y, a.z, a.s, a.t, a.c,
         b.x, b.y, b.z, b.s, b.t, b.c, c.x, c.y, c.z, c.s, c.t, c.c); }
+  void triangle3TCN(const Vertex3TCN& a, const Vertex3TCN& b,
+                    const Vertex3TCN& c) {
+    add(DrawCmd::triangle3TCN, a.x, a.y, a.z, a.s, a.t, a.c, a.n,
+        b.x, b.y, b.z, b.s, b.t, b.c, b.n, c.x, c.y, c.z, c.s, c.t, c.c, c.n); }
   void quad3(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d) {
     add(DrawCmd::quad3,
         a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z); }
@@ -249,11 +256,16 @@ class gx::DrawList
     add(DrawCmd::quad3C,
         a.x, a.y, a.z, a.c, b.x, b.y, b.z, b.c,
         c.x, c.y, c.z, c.c, d.x, d.y, d.z, d.c); }
-  void quad3TC(const Vertex3TC& a, const Vertex3TC& b, const Vertex3TC& c,
-               const Vertex3TC& d) {
+  void quad3TC(const Vertex3TC& a, const Vertex3TC& b,
+               const Vertex3TC& c, const Vertex3TC& d) {
     add(DrawCmd::quad3TC,
         a.x, a.y, a.z, a.s, a.t, a.c, b.x, b.y, b.z, b.s, b.t, b.c,
         c.x, c.y, c.z, c.s, c.t, c.c, d.x, d.y, d.z, d.s, d.t, d.c); }
+  void quad3TCN(const Vertex3TCN& a, const Vertex3TCN& b,
+                const Vertex3TCN& c, const Vertex3TCN& d) {
+    add(DrawCmd::quad3TCN,
+        a.x, a.y, a.z, a.s, a.t, a.c, a.n, b.x, b.y, b.z, b.s, b.t, b.c, b.n,
+        c.x, c.y, c.z, c.s, c.t, c.c, c.n, d.x, d.y, d.z, d.s, d.t, d.c, d.n); }
 
  private:
   storage_type _data;

@@ -150,10 +150,12 @@ namespace {
         case DrawCmd::triangle3T:   d += 16; vsize3 += 3; break;
         case DrawCmd::triangle3C:   d += 13; vsize3 += 3; break;
         case DrawCmd::triangle3TC:  d += 19; vsize3 += 3; break;
+        case DrawCmd::triangle3TCN: d += 22; vsize3 += 3; break;
         case DrawCmd::quad3:        d += 13; vsize3 += 6; break;
         case DrawCmd::quad3T:       d += 21; vsize3 += 6; break;
         case DrawCmd::quad3C:       d += 17; vsize3 += 6; break;
         case DrawCmd::quad3TC:      d += 25; vsize3 += 6; break;
+        case DrawCmd::quad3TCN:     d += 29; vsize3 += 6; break;
 
         default:
           d = dEnd; // stop reading at first invalid cmd
@@ -1126,6 +1128,19 @@ void OpenGLRenderer<VER>::draw(std::span<const DrawList*> lists)
           addTriangles3D(3, tid);
           break;
         }
+        case DrawCmd::triangle3TCN: {
+          const Vec3 p0 = fval3(d); const Vec2 t0 = fval2(d);
+          const uint32_t c0 = uval(d), n0 = uval(d);
+          const Vec3 p1 = fval3(d); const Vec2 t1 = fval2(d);
+          const uint32_t c1 = uval(d), n1 = uval(d);
+          const Vec3 p2 = fval3(d); const Vec2 t2 = fval2(d);
+          const uint32_t c2 = uval(d), n2 = uval(d);
+          addVertex3D(p0, c0, t0, n0);
+          addVertex3D(p1, c1, t1, n1);
+          addVertex3D(p2, c2, t2, n2);
+          addTriangles3D(3, tid);
+          break;
+        }
         case DrawCmd::quad3: {
           const Vec3 p0 = fval3(d), p1 = fval3(d);
           const Vec3 p2 = fval3(d), p3 = fval3(d);
@@ -1181,6 +1196,24 @@ void OpenGLRenderer<VER>::draw(std::span<const DrawList*> lists)
           addVertex3D(p1, c1, t1, normal);
           addVertex3D(p3, c3, t3, normal);
           addVertex3D(p2, c2, t2, normal);
+          addTriangles3D(6, tid);
+          break;
+        }
+        case DrawCmd::quad3TCN: {
+          const Vec3 p0 = fval3(d); const Vec2 t0 = fval2(d);
+          const uint32_t c0 = uval(d), n0 = uval(d);
+          const Vec3 p1 = fval3(d); const Vec2 t1 = fval2(d);
+          const uint32_t c1 = uval(d), n1 = uval(d);
+          const Vec3 p2 = fval3(d); const Vec2 t2 = fval2(d);
+          const uint32_t c2 = uval(d), n2 = uval(d);
+          const Vec3 p3 = fval3(d); const Vec2 t3 = fval2(d);
+          const uint32_t c3 = uval(d), n3 = uval(d);
+          addVertex3D(p0, c0, t0, n0);
+          addVertex3D(p1, c1, t1, n1);
+          addVertex3D(p2, c2, t2, n2);
+          addVertex3D(p1, c1, t1, n1);
+          addVertex3D(p3, c3, t3, n3);
+          addVertex3D(p2, c2, t2, n2);
           addTriangles3D(6, tid);
           break;
         }
