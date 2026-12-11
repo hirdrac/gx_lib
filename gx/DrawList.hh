@@ -126,6 +126,8 @@ class gx::DrawList
 
   void append(const DrawList& dl) {
     _data.insert(_data.end(), dl.begin(), dl.end()); }
+  void swap(DrawList& dl) noexcept {
+    _data.swap(dl._data); }
 
   // raw draw commands
   void framebuffer(int32_t id) { add(DrawCmd::framebuffer, id); }
@@ -285,3 +287,8 @@ class gx::DrawList
     }
   }
 };
+
+// non-member functions
+namespace gx {
+  inline void swap(DrawList& a, DrawList& b) noexcept { a.swap(b); }
+}
