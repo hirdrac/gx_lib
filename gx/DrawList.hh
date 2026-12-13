@@ -129,6 +129,10 @@ class gx::DrawList
   void swap(DrawList& dl) noexcept {
     _data.swap(dl._data); }
 
+  // other functions
+  bool sort3D(const Mat4& cameraT);
+    // sorts 3D primitives from back to front
+
   // raw draw commands
   void framebuffer(int32_t id) { add(DrawCmd::framebuffer, id); }
   void viewport(int32_t x, int32_t y, int32_t w, int32_t h) {
