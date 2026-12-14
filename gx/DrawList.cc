@@ -25,6 +25,8 @@ namespace {
     return {fval(d), fval(d), fval(d), fval(d), fval(d)}; }
   [[nodiscard]] Vertex3TC getVertex3TC(const Value*& d) {
     return {fval(d), fval(d), fval(d), fval(d), fval(d), uval(d)}; }
+  [[nodiscard]] Vertex3CN getVertex3CN(const Value*& d) {
+    return {fval(d), fval(d), fval(d), uval(d), uval(d)}; }
   [[nodiscard]] Vertex3TCN getVertex3TCN(const Value*& d) {
     return {fval(d), fval(d), fval(d), fval(d), fval(d), uval(d), uval(d)}; }
 }
@@ -43,11 +45,13 @@ bool DrawList::sort3D(const Mat4& cameraT)
       case DrawCmd::triangle3T:   d += 16; v += 3; ++p; break;
       case DrawCmd::triangle3C:   d += 13; v += 3; ++p; break;
       case DrawCmd::triangle3TC:  d += 19; v += 3; ++p; break;
+      case DrawCmd::triangle3CN:  d += 16; v += 3; ++p; break;
       case DrawCmd::triangle3TCN: d += 22; v += 3; ++p; break;
       case DrawCmd::quad3:        d += 13; v += 4; ++p; break;
       case DrawCmd::quad3T:       d += 21; v += 4; ++p; break;
       case DrawCmd::quad3C:       d += 17; v += 4; ++p; break;
       case DrawCmd::quad3TC:      d += 25; v += 4; ++p; break;
+      case DrawCmd::quad3CN:      d += 21; v += 4; ++p; break;
       case DrawCmd::quad3TCN:     d += 29; v += 4; ++p; break;
 
       case DrawCmd::normal:       d += 2; break;
@@ -112,6 +116,16 @@ bool DrawList::sort3D(const Mat4& cameraT)
         v += 3;
         break;
       }
+      case DrawCmd::triangle3CN: {
+        const auto v0 = getVertex3CN(d), v1 = getVertex3CN(d),
+          v2 = getVertex3CN(d);
+        vertices.push_back({v0.x, v0.y, v0.z, 0, 0, v0.c, v0.n});
+        vertices.push_back({v1.x, v1.y, v1.z, 0, 0, v1.c, v1.n});
+        vertices.push_back({v2.x, v2.y, v2.z, 0, 0, v2.c, v2.n});
+        polys.push_back({3, v, multPoint({v0.x, v0.y, v0.z}, cameraT).z});
+        v += 3;
+        break;
+      }
       case DrawCmd::triangle3TCN: {
         const auto v0 = getVertex3TCN(d);
         vertices.push_back(v0);
@@ -161,6 +175,17 @@ bool DrawList::sort3D(const Mat4& cameraT)
         vertices.push_back({v1.x, v1.y, v1.z, v1.s, v1.t, v1.c, normal});
         vertices.push_back({v2.x, v2.y, v2.z, v2.s, v2.t, v2.c, normal});
         vertices.push_back({v3.x, v3.y, v3.z, v3.s, v3.t, v3.c, normal});
+        polys.push_back({4, v, multPoint({v0.x, v0.y, v0.z}, cameraT).z});
+        v += 4;
+        break;
+      }
+      case DrawCmd::quad3CN: {
+        const auto v0 = getVertex3CN(d), v1 = getVertex3CN(d),
+          v2 = getVertex3CN(d), v3 = getVertex3CN(d);
+        vertices.push_back({v0.x, v0.y, v0.z, 0, 0, v0.c, v0.n});
+        vertices.push_back({v1.x, v1.y, v1.z, 0, 0, v1.c, v1.n});
+        vertices.push_back({v2.x, v2.y, v2.z, 0, 0, v2.c, v2.n});
+        vertices.push_back({v3.x, v3.y, v3.z, 0, 0, v3.c, v3.n});
         polys.push_back({4, v, multPoint({v0.x, v0.y, v0.z}, cameraT).z});
         v += 4;
         break;
